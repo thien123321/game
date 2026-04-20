@@ -17,10 +17,10 @@ function createBeltTexture() {
   const context = canvas.getContext("2d");
   if (!context) return null;
 
-  context.fillStyle = "#1f2937";
+  context.fillStyle = "#374151";
   context.fillRect(0, 0, canvas.width, canvas.height);
   for (let index = 0; index < 16; index += 1) {
-    context.fillStyle = index % 2 === 0 ? "#111827" : "#374151";
+    context.fillStyle = index % 2 === 0 ? "#1f2937" : "#4b5563";
     context.fillRect(index * 16, 0, 10, canvas.height);
   }
 
@@ -32,27 +32,44 @@ function createBeltTexture() {
   return texture;
 }
 
+function Tree({ position, scale = 1 }) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.2, 0.4, 3, 7]} />
+        <meshStandardMaterial color="#78350f" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 3.5, 0]} castShadow receiveShadow>
+        <dodecahedronGeometry args={[2, 1]} />
+        <meshStandardMaterial color="#22c55e" roughness={0.8} />
+      </mesh>
+      <mesh position={[1, 4.5, 0.5]} castShadow receiveShadow>
+        <dodecahedronGeometry args={[1.5, 1]} />
+        <meshStandardMaterial color="#16a34a" roughness={0.8} />
+      </mesh>
+      <mesh position={[-0.8, 4, -0.8]} castShadow receiveShadow>
+        <dodecahedronGeometry args={[1.8, 1]} />
+        <meshStandardMaterial color="#4ade80" roughness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
 function Floor() {
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[36, 24]} />
+        <planeGeometry args={[45, 45]} />
         <meshStandardMaterial
-          color="#0e1626"
-          roughness={0.95}
-          metalness={0.02}
+          color="#86efac"
+          roughness={0.9}
         />
       </mesh>
-      <gridHelper
-        args={[36, 36, "#1f3551", "#122033"]}
-        position={[0, 0.01, 0]}
-      />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -3]}>
-        <planeGeometry args={[26, 0.3]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -3]} receiveShadow>
+        <planeGeometry args={[28, 6]} />
         <meshStandardMaterial
-          color="#133454"
-          emissive="#0d4e7a"
-          emissiveIntensity={0.2}
+          color="#bbf7d0"
+          roughness={1}
         />
       </mesh>
     </group>
@@ -62,105 +79,99 @@ function Floor() {
 function Backdrop() {
   return (
     <group>
-      <mesh position={[0, 4, -12]} receiveShadow>
-        <boxGeometry args={[34, 8, 0.4]} />
-        <meshStandardMaterial color="#0f1b2f" roughness={0.95} />
+      <mesh position={[0, -2, -18]} receiveShadow>
+        <sphereGeometry args={[15, 32, 16, 0, Math.PI]} />
+        <meshStandardMaterial color="#4ade80" roughness={1} />
       </mesh>
-      <mesh position={[-17, 4, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
-        <boxGeometry args={[24, 8, 0.4]} />
-        <meshStandardMaterial color="#0c1728" roughness={0.95} />
+      <mesh position={[-20, -5, -12]} receiveShadow>
+        <sphereGeometry args={[18, 32, 16, 0, Math.PI]} />
+        <meshStandardMaterial color="#22c55e" roughness={1} />
       </mesh>
-      <mesh position={[17, 4, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
-        <boxGeometry args={[24, 8, 0.4]} />
-        <meshStandardMaterial color="#0c1728" roughness={0.95} />
+      <mesh position={[20, -3, -15]} receiveShadow>
+        <sphereGeometry args={[14, 32, 16, 0, Math.PI]} />
+        <meshStandardMaterial color="#16a34a" roughness={1} />
       </mesh>
-      {[-10, -5, 0, 5, 10].map((x) => (
-        <mesh key={x} position={[x, 7.5, -11.6]}>
-          <boxGeometry args={[0.35, 0.35, 22]} />
-          <meshStandardMaterial color="#23334d" />
-        </mesh>
-      ))}
-      {[-10, 0, 10].map((x) => (
-        <mesh key={`light-${x}`} position={[x, 7.2, -6]}>
-          <boxGeometry args={[0.5, 0.06, 1.3]} />
-          <meshStandardMaterial
-            color="#dbeafe"
-            emissive="#7dd3fc"
-            emissiveIntensity={1.8}
-          />
-        </mesh>
-      ))}
-      <mesh position={[0, 3.2, -11.5]}>
-        <boxGeometry args={[8, 1.2, 0.08]} />
-        <meshStandardMaterial
-          color="#08111e"
-          emissive="#0ea5e9"
-          emissiveIntensity={0.3}
-        />
-      </mesh>
+      
+      <Tree position={[-14, 0, -10]} scale={1.2} />
+      <Tree position={[-9, 0, -13]} scale={0.9} />
+      <Tree position={[12, 0, -11]} scale={1.4} />
+      <Tree position={[16, 0, -8]} scale={1.1} />
+      <Tree position={[3, 0, -14]} scale={1.3} />
+      <Tree position={[-16, 0, 3]} scale={1.1} />
+      <Tree position={[18, 0, 6]} scale={1} />
     </group>
   );
 }
 
 function Machine({ position, running }) {
-  const gearRef = useRef();
+  const gearRef1 = useRef();
+  const gearRef2 = useRef();
   const pistonRef = useRef();
   const glowRef = useRef();
+  const pipeRef = useRef();
 
   useFrame((state, delta) => {
-    if (gearRef.current) {
-      gearRef.current.rotation.z += delta * (running ? 2.6 : 0.4);
+    if (gearRef1.current) {
+      gearRef1.current.rotation.z -= delta * (running ? 3.5 : 0.5);
+    }
+    if (gearRef2.current) {
+      gearRef2.current.rotation.z += delta * (running ? 3.5 : 0.5);
     }
     if (pistonRef.current) {
-      const phase = state.clock.elapsedTime * (running ? 5.5 : 1.5);
-      pistonRef.current.position.y =
-        1.1 + Math.sin(phase) * (running ? 0.22 : 0.06);
+      const phase = state.clock.elapsedTime * (running ? 6 : 1.5);
+      pistonRef.current.position.y = 1.6 + Math.sin(phase) * (running ? 0.3 : 0.05);
     }
     if (glowRef.current) {
-      glowRef.current.material.emissiveIntensity = running ? 2.2 : 0.6;
+      glowRef.current.material.emissiveIntensity = running ? 2.5 : 0.4;
+      const hue = running ? 0.4 : 0.1; 
+      glowRef.current.material.emissive.setHSL(hue, 1, 0.5);
+      glowRef.current.material.color.setHSL(hue, 1, 0.5);
+    }
+    if (pipeRef.current && running) {
+       pipeRef.current.material.emissiveIntensity = 0.5 + Math.sin(state.clock.elapsedTime * 10) * 0.2;
     }
   });
 
   return (
     <group position={position}>
-      <mesh position={[0, 0.45, 0]} castShadow>
-        <boxGeometry args={[2.2, 0.9, 1.5]} />
-        <meshStandardMaterial
-          color="#34475f"
-          metalness={0.55}
-          roughness={0.35}
-        />
+      <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.4, 1.5, 0.8, 32]} />
+        <meshPhysicalMaterial color="#cbd5e1" metalness={0.8} roughness={0.2} clearcoat={0.5} />
       </mesh>
-      <mesh position={[0, 1.35, 0]} castShadow>
-        <boxGeometry args={[1.75, 1.15, 1.15]} />
-        <meshStandardMaterial
-          color="#5f738a"
-          metalness={0.65}
-          roughness={0.25}
-        />
+      <mesh position={[0, 1.4, 0]} castShadow>
+        <boxGeometry args={[1.8, 1.2, 1.4]} />
+        <meshPhysicalMaterial color="#f1f5f9" metalness={0.6} roughness={0.3} clearcoat={1.0} />
       </mesh>
-      <mesh ref={gearRef} position={[0.92, 1.55, 0.68]} castShadow>
-        <cylinderGeometry args={[0.28, 0.28, 0.16, 10]} />
-        <meshStandardMaterial
-          color="#f59e0b"
-          metalness={0.9}
-          roughness={0.12}
-        />
+      <mesh position={[0, 2.2, 0]} castShadow>
+        <cylinderGeometry args={[0.7, 0.7, 0.6, 32]} />
+        <meshPhysicalMaterial color="#38bdf8" transmission={0.9} opacity={1} roughness={0.1} ior={1.5} thickness={0.5} />
       </mesh>
-      <mesh ref={pistonRef} position={[-0.48, 1.15, -0.05]} castShadow>
-        <cylinderGeometry args={[0.1, 0.12, 0.9, 10]} />
-        <meshStandardMaterial color="#ef4444" metalness={0.7} roughness={0.2} />
+      <mesh ref={glowRef} position={[0, 2.2, 0]}>
+        <sphereGeometry args={[0.4, 32, 32]} />
+        <meshStandardMaterial color="#4ade80" emissive="#4ade80" emissiveIntensity={2} toneMapped={false} />
       </mesh>
-      <mesh ref={glowRef} position={[0, 2.04, 0.03]}>
-        <sphereGeometry args={[0.12, 18, 18]} />
-        <meshStandardMaterial
-          color={running ? "#34d399" : "#64748b"}
-          emissive={running ? "#34d399" : "#0f172a"}
-          emissiveIntensity={running ? 2 : 0.4}
-        />
+      <mesh ref={gearRef1} position={[0.95, 1.4, 0.75]} rotation={[0, 0, 0]} castShadow>
+        <torusKnotGeometry args={[0.2, 0.08, 64, 8]} />
+        <meshPhysicalMaterial color="#fbbf24" metalness={1} roughness={0.1} />
       </mesh>
-      <Html position={[0, 2.35, 0]} center transform>
-        <div className={`scene-label machine ${running ? "active" : ""}`}>
+      <mesh ref={gearRef2} position={[0.95, 1.8, 0.75]} rotation={[0, 0, 0]} castShadow>
+        <torusKnotGeometry args={[0.15, 0.06, 64, 8]} />
+        <meshPhysicalMaterial color="#fbbf24" metalness={1} roughness={0.1} />
+      </mesh>
+      <mesh ref={pistonRef} position={[-0.6, 1.6, 0]} castShadow>
+        <cylinderGeometry args={[0.15, 0.15, 0.8, 16]} />
+        <meshPhysicalMaterial color="#f87171" metalness={0.7} roughness={0.3} />
+      </mesh>
+      <mesh position={[-0.6, 1.2, 0]} castShadow>
+        <cylinderGeometry args={[0.2, 0.2, 0.6, 16]} />
+        <meshPhysicalMaterial color="#64748b" metalness={0.8} roughness={0.5} />
+      </mesh>
+      <mesh ref={pipeRef} position={[0, 1.4, -0.75]} rotation={[Math.PI/2, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.1, 0.1, 1.8, 16]} />
+        <meshPhysicalMaterial color="#2dd4bf" emissive="#2dd4bf" emissiveIntensity={0.2} metalness={0.9} roughness={0.1} />
+      </mesh>
+      <Html position={[0, 3.2, 0]} center transform>
+        <div className={`scene-label machine ${running ? "active" : ""}`} style={{background: 'rgba(255,255,255,0.9)', color: '#064e3b', borderColor: '#4ade80'}}>
           Machine core
         </div>
       </Html>
@@ -170,54 +181,70 @@ function Machine({ position, running }) {
 
 function Worker({ position, index, running }) {
   const ref = useRef();
+  const leftArm = useRef();
+  const rightArm = useRef();
 
   useFrame((state) => {
     if (!ref.current) return;
     const elapsed = state.clock.elapsedTime;
     ref.current.position.y =
-      position[1] + Math.sin(elapsed * 2.5 + index) * 0.06;
-    ref.current.rotation.y = Math.sin(elapsed * 1.8 + index * 0.7) * 0.35;
+      position[1] + Math.sin(elapsed * 2.5 + index) * (running ? 0.08 : 0.02);
+    ref.current.rotation.y = Math.sin(elapsed * 1.8 + index * 0.7) * (running ? 0.35 : 0.1);
+    
+    if (leftArm.current && rightArm.current) {
+      leftArm.current.rotation.x = Math.sin(elapsed * 5 + index) * (running ? 0.6 : 0.1);
+      rightArm.current.rotation.x = Math.cos(elapsed * 5 + index) * (running ? 0.6 : 0.1);
+    }
+    
     if (running) {
-      ref.current.position.x =
-        position[0] + Math.sin(elapsed * 3.2 + index) * 0.12;
-      ref.current.position.z =
-        position[2] + Math.cos(elapsed * 2.7 + index) * 0.08;
+      ref.current.position.x = position[0] + Math.sin(elapsed * 3.2 + index) * 0.12;
+      ref.current.position.z = position[2] + Math.cos(elapsed * 2.7 + index) * 0.08;
     }
   });
 
   return (
     <group ref={ref} position={position}>
-      <mesh position={[0, 0.72, 0]} castShadow>
-        <boxGeometry args={[0.44, 0.72, 0.34]} />
+      <mesh position={[0, 0.75, 0]} castShadow>
+        <capsuleGeometry args={[0.2, 0.45, 4, 16]} />
         <meshStandardMaterial
-          color={index % 2 === 0 ? "#2563eb" : "#0f766e"}
-          roughness={0.55}
+          color={index % 2 === 0 ? "#3b82f6" : "#10b981"}
+          roughness={0.7}
         />
       </mesh>
-      <mesh position={[0, 1.27, 0]} castShadow>
-        <sphereGeometry args={[0.18, 16, 16]} />
-        <meshStandardMaterial color="#f8d39d" roughness={0.78} />
+      <mesh position={[0, 1.35, 0]} castShadow>
+        <sphereGeometry args={[0.18, 24, 24]} />
+        <meshStandardMaterial color="#fcd34d" roughness={0.4} />
       </mesh>
-      <mesh position={[0, 1.42, 0]} castShadow>
-        <cylinderGeometry args={[0.22, 0.24, 0.1, 10]} />
-        <meshStandardMaterial color="#f97316" roughness={0.4} />
+      <mesh position={[0, 1.45, 0]} castShadow>
+        <cylinderGeometry args={[0.22, 0.22, 0.12, 16]} />
+        <meshStandardMaterial color="#f59e0b" roughness={0.2} metalness={0.5} />
       </mesh>
-      <mesh position={[-0.1, 0.22, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.42, 0.14]} />
-        <meshStandardMaterial color="#172554" />
+      <mesh position={[0, 1.5, 0]} castShadow>
+        <sphereGeometry args={[0.22, 16, 16, 0, Math.PI*2, 0, Math.PI/2]} />
+        <meshStandardMaterial color="#f59e0b" roughness={0.2} metalness={0.5} />
       </mesh>
-      <mesh position={[0.1, 0.22, 0]} castShadow>
-        <boxGeometry args={[0.14, 0.42, 0.14]} />
-        <meshStandardMaterial color="#172554" />
+      
+      <mesh position={[-0.1, 0.25, 0]} castShadow>
+        <cylinderGeometry args={[0.07, 0.06, 0.5, 8]} />
+        <meshStandardMaterial color="#1e3a8a" roughness={0.8} />
       </mesh>
-      <mesh position={[-0.26, 0.92, 0]} castShadow>
-        <boxGeometry args={[0.12, 0.5, 0.12]} />
-        <meshStandardMaterial color="#1e293b" />
+      <mesh position={[0.1, 0.25, 0]} castShadow>
+        <cylinderGeometry args={[0.07, 0.06, 0.5, 8]} />
+        <meshStandardMaterial color="#1e3a8a" roughness={0.8} />
       </mesh>
-      <mesh position={[0.26, 0.92, 0]} castShadow>
-        <boxGeometry args={[0.12, 0.5, 0.12]} />
-        <meshStandardMaterial color="#1e293b" />
-      </mesh>
+      
+      <group position={[-0.25, 0.95, 0]} ref={leftArm}>
+        <mesh position={[0, -0.2, 0]} castShadow>
+          <capsuleGeometry args={[0.06, 0.35, 4, 8]} />
+          <meshStandardMaterial color={index % 2 === 0 ? "#3b82f6" : "#10b981"} />
+        </mesh>
+      </group>
+      <group position={[0.25, 0.95, 0]} ref={rightArm}>
+        <mesh position={[0, -0.2, 0]} castShadow>
+          <capsuleGeometry args={[0.06, 0.35, 4, 8]} />
+          <meshStandardMaterial color={index % 2 === 0 ? "#3b82f6" : "#10b981"} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -242,18 +269,18 @@ function ConveyorBelt({ running }) {
         <boxGeometry args={[13.5, 0.18, 1.2]} />
         <meshStandardMaterial
           map={beltTexture || null}
-          color="#1f2937"
+          color="#d1fae5"
           metalness={0.18}
           roughness={0.72}
         />
       </mesh>
       {[-6, -3, 0, 3, 6].map((x) => (
         <mesh key={x} position={[x, 0.04, 0]} castShadow>
-          <boxGeometry args={[0.16, 0.34, 1.35]} />
-          <meshStandardMaterial
-            color="#39465a"
-            metalness={0.35}
-            roughness={0.45}
+          <boxGeometry args={[0.2, 0.34, 1.4]} />
+          <meshPhysicalMaterial
+            color="#cbd5e1"
+            metalness={0.8}
+            roughness={0.2}
           />
         </mesh>
       ))}
@@ -265,10 +292,10 @@ function ConveyorBelt({ running }) {
           castShadow
         >
           <cylinderGeometry args={[0.2, 0.2, 1.35, 12]} />
-          <meshStandardMaterial
-            color="#6b7280"
-            metalness={0.75}
-            roughness={0.22}
+          <meshPhysicalMaterial
+            color="#94a3b8"
+            metalness={0.9}
+            roughness={0.1}
           />
         </mesh>
       ))}
@@ -283,7 +310,7 @@ function ConveyorBelt({ running }) {
         />
       </mesh>
       <Html position={[0, 1.15, 0]} center transform>
-        <div className={`scene-label belt ${running ? "active" : ""}`}>
+        <div className={`scene-label belt ${running ? "active" : ""}`} style={{background: 'rgba(255,255,255,0.9)', color: '#064e3b', borderColor: '#4ade80'}}>
           Production line
         </div>
       </Html>
@@ -307,9 +334,9 @@ function ProductCrate({ index, running }) {
     <mesh ref={ref} position={[-6, 0.43, 4.5]} castShadow>
       <boxGeometry args={[0.48, 0.48, 0.48]} />
       <meshStandardMaterial
-        color={index % 2 === 0 ? "#7c3aed" : "#22c55e"}
-        metalness={0.28}
-        roughness={0.48}
+        color={index % 2 === 0 ? "#f97316" : "#f59e0b"}
+        metalness={0.1}
+        roughness={0.2}
       />
     </mesh>
   );
@@ -336,28 +363,29 @@ function Warehouse({ load, running }) {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[9.2, 0.015, -5.3]}>
         <planeGeometry args={[4.4, 4.4]} />
-        <meshStandardMaterial color="#101b2d" transparent opacity={0.65} />
+        <meshStandardMaterial color="#bbf7d0" transparent opacity={0.65} />
       </mesh>
       <mesh position={[10.6, 1.65, -7.8]} castShadow>
         <boxGeometry args={[1.5, 0.55, 0.08]} />
-        <meshStandardMaterial
-          color="#22324b"
-          emissive="#38bdf8"
-          emissiveIntensity={0.45}
+        <meshPhysicalMaterial
+          color="#f8fafc"
+          metalness={0.5}
+          emissive="#fbbf24"
+          emissiveIntensity={0.2}
         />
       </mesh>
       {crates.map((position, index) => (
         <mesh key={index} position={position} castShadow>
           <boxGeometry args={[0.5, 0.5, 0.5]} />
           <meshStandardMaterial
-            color={index % 2 === 0 ? "#a78bfa" : "#60a5fa"}
-            roughness={0.45}
-            metalness={0.15}
+            color={index % 2 === 0 ? "#f97316" : "#f59e0b"}
+            roughness={0.2}
+            metalness={0.1}
           />
         </mesh>
       ))}
       <Html position={[10.4, 2.3, -7.4]} center transform>
-        <div className={`scene-label warehouse ${running ? "active" : ""}`}>
+        <div className={`scene-label warehouse ${running ? "active" : ""}`} style={{background: 'rgba(255,255,255,0.9)', color: '#064e3b', borderColor: '#4ade80'}}>
           Warehouse
         </div>
       </Html>
@@ -368,7 +396,7 @@ function Warehouse({ load, running }) {
 function StatusBanner({ level, economy }) {
   return (
     <Html position={[0, 5.1, -1.5]} center transform>
-      <div className="scene-banner glass-panel">
+      <div className="scene-banner glass-panel" style={{color: '#064e3b'}}>
         <span>{level.conceptTag}</span>
         <strong>${economy.surplusValue.toLocaleString()} surplus</strong>
       </div>
@@ -407,48 +435,48 @@ export default function FactoryScene({ level, params, economy, isRunning }) {
       dpr={[1, 1.6]}
       camera={{ position: [14.5, 11.2, 17.5], fov: 42 }}
       style={{
-        background: "linear-gradient(180deg, #08111f 0%, #0b1322 100%)",
+        background: "linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%)",
       }}
     >
-      <color attach="background" args={["#08111f"]} />
-      <fog attach="fog" args={["#08111f", 22, 54]} />
+      <color attach="background" args={["#e0f2fe"]} />
+      <fog attach="fog" args={["#e0f2fe", 22, 54]} />
 
-      <ambientLight intensity={0.24} />
+      <ambientLight intensity={0.4} color="#f8fafc" />
       <hemisphereLight
-        skyColor="#9be7ff"
-        groundColor="#0f172a"
-        intensity={0.55}
+        skyColor="#f0f9ff"
+        groundColor="#bbf7d0"
+        intensity={0.8}
       />
       <directionalLight
-        position={[10, 16, 7]}
-        intensity={1.55}
+        position={[14, 20, 10]}
+        intensity={2.0}
+        color="#fdfa72"
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
+        shadow-camera-near={0.5}
+        shadow-camera-far={50}
+        shadow-camera-left={-20}
+        shadow-camera-right={20}
+        shadow-camera-top={20}
+        shadow-camera-bottom={-20}
       />
-      <directionalLight
-        position={[-8, 5, -5]}
-        intensity={0.4}
-        color="#60a5fa"
-      />
-      <pointLight position={[0, 4, 7]} intensity={1.3} color="#22d3ee" />
-      <pointLight position={[-9, 3, -5]} intensity={0.55} color="#f59e0b" />
-
-      <Environment preset="warehouse" />
+      
+      <Environment preset="forest" />
       <Sparkles
-        count={32}
-        scale={[18, 6, 18]}
-        size={1.8}
-        speed={0.12}
-        color="#7dd3fc"
-        opacity={0.12}
+        count={60}
+        scale={[24, 8, 24]}
+        size={2}
+        speed={0.2}
+        color="#fef08a"
+        opacity={0.3}
       />
       <ContactShadows
         position={[0, 0.02, 0]}
-        opacity={0.55}
-        width={20}
-        height={20}
-        blur={2.8}
+        opacity={0.35}
+        width={30}
+        height={30}
+        blur={2.0}
         far={6}
       />
 
@@ -488,19 +516,19 @@ export default function FactoryScene({ level, params, economy, isRunning }) {
       <Warehouse load={warehouseLoad} running={isRunning} />
 
       <Html position={[-9.3, 2.2, -1.8]} center transform>
-        <div className="scene-label worker-zone">Workers</div>
+        <div className="scene-label worker-zone" style={{color: '#064e3b', textShadow: '0 1px 2px rgba(255,255,255,0.8)'}}>Workers</div>
       </Html>
 
       <Html position={[0, 2.9, -6.2]} center transform>
-        <div className="scene-label machine-zone">Machine zone</div>
+        <div className="scene-label machine-zone" style={{color: '#064e3b', textShadow: '0 1px 2px rgba(255,255,255,0.8)'}}>Machine zone</div>
       </Html>
 
       <OrbitControls
         enablePan={false}
-        minPolarAngle={0.35}
-        maxPolarAngle={1.16}
-        minDistance={11}
-        maxDistance={24}
+        minPolarAngle={0.2}
+        maxPolarAngle={1.3}
+        minDistance={8}
+        maxDistance={28}
         target={[0, 2.1, -1.5]}
       />
     </Canvas>
